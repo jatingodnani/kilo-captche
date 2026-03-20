@@ -848,7 +848,7 @@ Respond ONLY in this JSON format:
 
   const getRound3FallbackResult = useCallback(
     (coveragePercent, timeUsed, currentStrokeCount) => {
-      if (coveragePercent < 1.2 || currentStrokeCount < 2) {
+      if (coveragePercent < 0.6 || currentStrokeCount < 2) {
         return {
           result: "FAIL",
           humanity_score: 16,
@@ -858,7 +858,7 @@ Respond ONLY in this JSON format:
         };
       }
 
-      if (coveragePercent < 2.4 || currentStrokeCount < 4) {
+      if (coveragePercent < 1.2 || currentStrokeCount < 3) {
         return {
           result: "FAIL",
           humanity_score: 28,
@@ -904,7 +904,7 @@ Respond ONLY in this JSON format:
     const timeUsed = 90 - round3Timer;
 
     // Hard gate so tiny doodles do not pass even if model is lenient.
-    if (coveragePercent < 1.2 || strokeCount < 2) {
+    if (coveragePercent < 0.6 || strokeCount < 2) {
       const instantFail = getRound3FallbackResult(
         coveragePercent,
         timeUsed,
@@ -952,9 +952,21 @@ Respond ONLY in this JSON format:
       setPassed(result.result === "PASS");
       setShowResult(true);
 
-      if (result.result === "PASS") {
-        setScores((prev) => ({ ...prev, round3: result.humanity_score }));
-        setRoasts((prev) => ({ ...prev, round3: safeRoast }));
+      // Mercy pass: if model is harsh but drawing clearly has human effort, allow progress.
+      const effortLooksHuman = coveragePercent >= 2.2 && strokeCount >= 5;
+
+      if (result.result === "PASS" || effortLooksHuman) {
+        const finalScore = effortLooksHuman
+          ? Math.max(62, result.humanity_score || 62)
+          : result.humanity_score;
+        const finalRoast = effortLooksHuman
+          ? "Model was too strict, but your drawing clearly shows effort. Humanity accepted under protest."
+          : safeRoast;
+        setScores((prev) => ({ ...prev, round3: finalScore }));
+        setRoasts((prev) => ({ ...prev, round3: finalRoast }));
+        setCurrentRoast(finalRoast);
+        setCurrentScore(finalScore);
+        setPassed(true);
         setTimeout(() => setCurrentScreen("verdict"), 2000);
       } else {
         // FAIL → restart from round 1
