@@ -200,7 +200,6 @@ function LoadingDots() {
 function App() {
   // App state
   const [currentScreen, setCurrentScreen] = useState("landing");
-  const geminiApiKey = import.meta.env.VITE_GEMINI_API_KEY || "";
   const [scores, setScores] = useState({
     round1: null,
     round2: null,
@@ -471,54 +470,20 @@ function App() {
   );
 
   const resolveGeminiModel = useCallback(async () => {
-    const candidates = [
-      "gemini-2.5-flash",
-      "gemini-2.0-flash",
-      "gemini-2.5-flash-lite",
-      "gemini-2.0-flash-lite",
-    ];
-
     try {
-      const response = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models",
-        {
-          headers: {
-            "x-goog-api-key": geminiApiKey,
-          },
-        },
-      );
+      const response = await fetch("/api/gemini/models");
 
       if (!response.ok) {
-        return candidates[0];
+        return "gemini-2.5-flash";
       }
 
       const data = await response.json();
-      const models = Array.isArray(data?.models) ? data.models : [];
-      const available = models
-        .filter((model) =>
-          model?.supportedGenerationMethods?.includes("generateContent"),
-        )
-        .map((model) => (model?.name || "").replace(/^models\//, ""))
-        .filter(Boolean);
-
-      const candidateMatch = candidates.find((candidate) =>
-        available.includes(candidate),
-      );
-      if (candidateMatch) return candidateMatch;
-
-      const geminiFallback = available.find((name) =>
-        name.startsWith("gemini-"),
-      );
-      if (geminiFallback) return geminiFallback;
-
-      throw new Error(
-        "No Gemini generateContent model is available for this API key.",
-      );
+      return data?.model || "gemini-2.5-flash";
     } catch (err) {
       if (err instanceof Error) throw err;
-      return candidates[0];
+      return "gemini-2.5-flash";
     }
-  }, [geminiApiKey]);
+  }, []);
 
   const parseGeminiJSON = useCallback((rawText) => {
     const trimmed = (rawText || "").trim();
@@ -543,46 +508,19 @@ function App() {
   const callGeminiAPI = useCallback(
     async (systemPrompt, userMessage, isVision = false, imageData = null) => {
       const model = await resolveGeminiModel();
-      const parts = [{ text: userMessage }];
-
-      if (isVision && imageData) {
-        const [prefix, base64Data] = imageData.split(",");
-        const mimeTypeMatch = prefix?.match(/data:(.*?);base64/);
-        const mimeType = mimeTypeMatch?.[1] || "image/png";
-        parts.unshift({
-          inline_data: {
-            mime_type: mimeType,
-            data: base64Data,
-          },
-        });
-      }
-
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": geminiApiKey,
-          },
-          body: JSON.stringify({
-            systemInstruction: {
-              parts: [{ text: systemPrompt }],
-            },
-            contents: [
-              {
-                role: "user",
-                parts,
-              },
-            ],
-            generationConfig: {
-              temperature: 0.8,
-              maxOutputTokens: 300,
-              responseMimeType: "application/json",
-            },
-          }),
+      const response = await fetch("/api/gemini/generate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-      );
+        body: JSON.stringify({
+          model,
+          systemPrompt,
+          userMessage,
+          isVision,
+          imageData,
+        }),
+      });
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => null);
@@ -606,7 +544,7 @@ function App() {
 
       return parseGeminiJSON(rawText);
     },
-    [geminiApiKey, parseGeminiJSON, resolveGeminiModel],
+    [parseGeminiJSON, resolveGeminiModel],
   );
 
   // Submit Round 1
