@@ -1,0 +1,255 @@
+/* Prove You're Human - CAPTCHA Experience */
+/* Minimal custom styles to complement Tailwind */
+
+:root {
+  --ink-0: #03060a;
+  --ink-1: #0a1020;
+  --landing-a: #1d3557;
+  --landing-b: #9d4edd;
+  --r1-a: #7f1d1d;
+  --r1-b: #3b1f5b;
+  --r2-a: #0f766e;
+  --r2-b: #3b82f6;
+  --r3-a: #713f12;
+  --r3-b: #be123c;
+  --verdict-a: #0e7490;
+  --verdict-b: #1d4ed8;
+  --final-a: #312e81;
+  --final-b: #4c1d95;
+}
+
+/* Ensure smooth transitions for background color changes */
+body {
+  transition: background-color 0.3s ease;
+  background: #020307;
+  color: #f4f7ff;
+}
+
+.screen-shell {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  animation: screen-fade-in 0.55s ease-out both;
+}
+
+.screen-shell::before,
+.screen-shell::after {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  z-index: -2;
+  pointer-events: none;
+}
+
+.screen-shell::before {
+  background:
+    radial-gradient(circle at 18% 20%, rgba(255, 255, 255, 0.1), transparent 38%),
+    radial-gradient(circle at 82% 12%, rgba(255, 255, 255, 0.08), transparent 32%),
+    radial-gradient(circle at 72% 80%, rgba(255, 255, 255, 0.08), transparent 30%);
+  mix-blend-mode: screen;
+  animation: drift-a 14s ease-in-out infinite alternate;
+}
+
+.screen-shell::after {
+  background: linear-gradient(130deg, var(--ink-0), var(--ink-1));
+  z-index: -3;
+}
+
+.screen-landing::after {
+  background: linear-gradient(135deg, var(--landing-a), var(--landing-b));
+}
+
+.screen-round1::after {
+  background: linear-gradient(125deg, var(--r1-a), var(--r1-b));
+}
+
+.screen-round2::after {
+  background: linear-gradient(120deg, var(--r2-a), var(--r2-b));
+}
+
+.screen-round3::after {
+  background: linear-gradient(125deg, var(--r3-a), var(--r3-b));
+}
+
+.screen-verdict::after {
+  background: linear-gradient(130deg, var(--verdict-a), var(--verdict-b));
+}
+
+.screen-final::after {
+  background: linear-gradient(120deg, var(--final-a), var(--final-b));
+}
+
+.screen-round2::before {
+  animation-duration: 9s;
+}
+
+.screen-round3::before {
+  animation-duration: 8s;
+}
+
+.verdict-score-pop {
+  animation: verdict-pop 0.6s cubic-bezier(0.18, 0.85, 0.27, 1.2);
+}
+
+/* Custom scrollbar for dark theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1a1a1a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #444;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* Textarea focus glow effect */
+textarea:focus {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+/* Button hover effects */
+button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+button:not(:disabled):active {
+  transform: translateY(0);
+}
+
+/* Canvas touch action for mobile */
+canvas {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Typewriter cursor animation */
+@keyframes blink-cursor {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Progress bar animation */
+@keyframes progress-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+/* Loading dots animation */
+@keyframes loading-dots {
+  0%,
+  20% {
+    content: ".";
+  }
+  40% {
+    content: "..";
+  }
+  60% {
+    content: "...";
+  }
+  80%,
+  100% {
+    content: "";
+  }
+}
+
+/* Screen flash animations */
+@keyframes flash-green {
+  0% {
+    background-color: rgba(34, 197, 94, 0.2);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes flash-red {
+  0% {
+    background-color: rgba(239, 68, 68, 0.2);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.flash-green {
+  animation: flash-green 0.5s ease-out;
+}
+
+.flash-red {
+  animation: flash-red 0.5s ease-out;
+}
+
+@keyframes drift-a {
+  0% {
+    transform: translate3d(-2%, 0, 0) scale(1.03);
+  }
+  100% {
+    transform: translate3d(2%, -2%, 0) scale(1.08);
+  }
+}
+
+@keyframes screen-fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes verdict-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.85) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Input field styling */
+input[type="password"] {
+  letter-spacing: 0.1em;
+}
+
+/* Responsive canvas container */
+canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Ensure proper text rendering */
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Mobile touch feedback */
+@media (hover: none) {
+  button:active {
+    opacity: 0.8;
+  }
+}
