@@ -48,10 +48,22 @@ const ROUND2_PROMPTS = [
 ];
 
 const ROUND3_CHAOS_EVENTS = [
-  { type: "tiny-brush", label: "CHAOS: Tiny Brush Mode (6s)", durationMs: 6000 },
-  { type: "fat-brush", label: "CHAOS: Thick Brush Mode (6s)", durationMs: 6000 },
+  {
+    type: "tiny-brush",
+    label: "CHAOS: Tiny Brush Mode (6s)",
+    durationMs: 6000,
+  },
+  {
+    type: "fat-brush",
+    label: "CHAOS: Thick Brush Mode (6s)",
+    durationMs: 6000,
+  },
   { type: "shake", label: "CHAOS: Earthquake Canvas (5s)", durationMs: 5000 },
-  { type: "rainbow", label: "CHAOS: Unstable Ink Color (6s)", durationMs: 6000 },
+  {
+    type: "rainbow",
+    label: "CHAOS: Unstable Ink Color (6s)",
+    durationMs: 6000,
+  },
 ];
 
 const START_DIRECTLY_AT_ROUND3 = false;
@@ -74,7 +86,9 @@ function fallbackRound1Judge(input, promptTitle) {
     "broke",
     "hurt",
   ];
-  const emotionalHits = emotionalSignals.filter((word) => lower.includes(word)).length;
+  const emotionalHits = emotionalSignals.filter((word) =>
+    lower.includes(word),
+  ).length;
   const sentenceCount = text.split(/[.!?]+/).filter(Boolean).length;
   const score = Math.min(
     92,
@@ -126,7 +140,8 @@ function sanitizeRoastText(text) {
     /\b(robbery|bomb|terror)\b/i,
   ];
 
-  if (!roast) return "Our judge glitched and forgot the roast. That's... human.";
+  if (!roast)
+    return "Our judge glitched and forgot the roast. That's... human.";
   if (blockedPatterns.some((pattern) => pattern.test(roast))) {
     return "Safety filter activated: your humanity was verified without spicy violence.";
   }
@@ -379,10 +394,15 @@ function App() {
             micBurstMsRef.current + deltaMs,
           );
         } else {
-          micBurstMsRef.current = Math.max(0, micBurstMsRef.current - deltaMs * 0.8);
+          micBurstMsRef.current = Math.max(
+            0,
+            micBurstMsRef.current - deltaMs * 0.8,
+          );
         }
 
-        const progress = Math.round((micBurstMsRef.current / requiredBurstMs) * 100);
+        const progress = Math.round(
+          (micBurstMsRef.current / requiredBurstMs) * 100,
+        );
         setMicBurstProgress(progress);
 
         if (micBurstMsRef.current >= requiredBurstMs) {
@@ -486,10 +506,14 @@ function App() {
       );
       if (candidateMatch) return candidateMatch;
 
-      const geminiFallback = available.find((name) => name.startsWith("gemini-"));
+      const geminiFallback = available.find((name) =>
+        name.startsWith("gemini-"),
+      );
       if (geminiFallback) return geminiFallback;
 
-      throw new Error("No Gemini generateContent model is available for this API key.");
+      throw new Error(
+        "No Gemini generateContent model is available for this API key.",
+      );
     } catch (err) {
       if (err instanceof Error) throw err;
       return candidates[0];
@@ -642,7 +666,13 @@ Respond ONLY in this JSON format, nothing else:
     } finally {
       setIsLoading(false);
     }
-  }, [callGeminiAPI, round1Prompt.title, startRound, submitUnlocked, userInput]);
+  }, [
+    callGeminiAPI,
+    round1Prompt.title,
+    startRound,
+    submitUnlocked,
+    userInput,
+  ]);
 
   // Submit Round 2
   const submitRound2 = useCallback(async () => {
@@ -1044,8 +1074,26 @@ Respond ONLY in this JSON format:
   if (currentScreen === "landing") {
     return (
       <div className='min-h-screen bg-black text-white font-mono flex flex-col items-center justify-center p-4'>
-        <div className='max-w-md w-full space-y-8'>
-          <div className='text-center space-y-4'>
+        <div className='max-w-md w-full space-y-6 md:space-y-7'>
+          <div className='bg-gray-900/80 border border-gray-800 rounded p-4 space-y-3'>
+            <p className='text-xs text-gray-400 uppercase tracking-wider'>
+              How This CAPTCHA Works
+            </p>
+            <div className='space-y-2 text-sm text-gray-300'>
+              <p>1. Round 1: Emotional check (write a messy confession).</p>
+              <p>
+                2. Round 2: Pointlessness check (choose text or scream mode).
+              </p>
+              <p>3. Round 3: Chaos drawing check (draw your childhood home).</p>
+              <p>4. Final verdict: AI + fallback judges score your humanity.</p>
+            </div>
+            <p className='text-[11px] text-gray-500'>
+              Satire project. Please avoid real personal, harmful, or illegal
+              details.
+            </p>
+          </div>
+
+          <div className='text-center space-y-3'>
             <h1 className='text-2xl md:text-3xl font-bold tracking-tight'>
               CAPTCHA VERIFICATION REQUIRED
             </h1>
@@ -1054,17 +1102,15 @@ Respond ONLY in this JSON format:
             </p>
           </div>
 
-          <div className='space-y-4'>
-            <button
-              onClick={() =>
-                startRound(START_DIRECTLY_AT_ROUND3 ? "round3" : "round1")
-              }
-              className='w-full bg-white text-black font-mono font-bold py-4 px-6 rounded hover:bg-gray-200 transition-colors uppercase tracking-wider'>
-              {START_DIRECTLY_AT_ROUND3
-                ? "BEGIN FROM ROUND 3 (TEST MODE)"
-                : "BEGIN VERIFICATION"}
-            </button>
-          </div>
+          <button
+            onClick={() =>
+              startRound(START_DIRECTLY_AT_ROUND3 ? "round3" : "round1")
+            }
+            className='w-full bg-white text-black font-mono font-bold py-4 px-6 rounded hover:bg-gray-200 transition-colors uppercase tracking-wider'>
+            {START_DIRECTLY_AT_ROUND3
+              ? "BEGIN FROM ROUND 3 (TEST MODE)"
+              : "BEGIN VERIFICATION"}
+          </button>
 
           <p className='text-xs text-gray-600 text-center leading-relaxed'>
             By continuing, you agree to question your own humanity. We are not
@@ -1346,7 +1392,9 @@ Respond ONLY in this JSON format:
                   <div className='h-3 rounded bg-slate-900/80 border border-cyan-400/20 overflow-hidden'>
                     <div
                       className='h-full bg-gradient-to-r from-cyan-400 via-lime-300 to-rose-400 transition-all duration-100'
-                      style={{ width: `${Math.min(100, Math.round(micPeak * 100))}%` }}
+                      style={{
+                        width: `${Math.min(100, Math.round(micPeak * 100))}%`,
+                      }}
                     />
                   </div>
                   <div className='h-2 rounded bg-slate-900/70 overflow-hidden'>
@@ -1398,9 +1446,7 @@ Respond ONLY in this JSON format:
 
               <button
                 onClick={submitRound2}
-                disabled={
-                  !submitUnlocked || !canSubmitRound2
-                }
+                disabled={!submitUnlocked || !canSubmitRound2}
                 className={`w-full font-mono font-bold py-4 px-6 rounded uppercase tracking-wider transition-colors ${
                   canSubmitRound2
                     ? "bg-white text-black hover:bg-gray-200"
